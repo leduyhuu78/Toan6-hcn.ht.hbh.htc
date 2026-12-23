@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 19: Hình chữ nhật. Hình thoi. Hình bình hành. Hình thang cân</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                    },
+                    colors: {
+                        rect: '#1E3A8A',      // Xanh dương đậm - Tiêu đề & Hình chữ nhật
+                        rhombus: '#0D9488',   // Xanh ngọc - Hình thoi
+                        para: '#EA580C',      // Cam ấm - Hình bình hành
+                        trap: '#7C3AED',      // Tím hiện đại - Hình thang cân
+                        bgOuter: '#F4F7FC',   // Nền ngoài
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F4F7FC;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+        /* Hiệu ứng chuyển slide mượt mà */
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(30px) scale(0.99);
+            transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                        transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                        visibility 0.4s;
+            display: flex;
+            flex-direction: column;
+        }
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0) scale(1);
+            z-index: 10;
+        }
+        .slide.prev {
+            transform: translateX(-30px) scale(0.99);
+        }
+        /* Tùy chỉnh thanh cuộn nhỏ nếu màn hình quá thấp */
+        .slide-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .slide-scroll::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col items-center justify-center p-2 sm:p-4 md:p-6 text-slate-800">
+
+    <!-- Khung chứa Slide chính -->
+    <div id="presentation-container" class="relative w-full max-w-[1280px] h-full max-h-[760px] bg-white rounded-3xl shadow-[0_20px_60px_-15px_rgba(30,58,138,0.12)] border border-slate-200/80 overflow-hidden flex flex-col">
+        
+        <!-- Thanh tiến trình phía trên -->
+        <div class="w-full h-1.5 bg-slate-100 z-30 shrink-0">
+            <div id="progress-bar" class="h-full bg-rect transition-all duration-500 ease-out" style="width: 10%;"></div>
+        </div>
+
+        <!-- Vùng nội dung các Slide -->
+        <div id="slides-wrapper" class="relative flex-1 w-full overflow-hidden">
+
+            <!-- SLIDE 1: TRANG BÌA -->
+            <section class="slide active p-6 sm:p-10 md:p-14 justify-center items-center text-center bg-gradient-to-br from-white via-white to-blue-50/60" data-color="#1E3A8A">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-100/80 text-rect font-bold text-sm sm:text-base tracking-wide mb-6">
+                    <span>TOÁN 6 • TẬP 1</span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-rect"></span>
+                    <span>KẾT NỐI TRI THỨC VỚI CUỘC SỐNG</span>
+                </div>
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-rect leading-tight max-w-4xl mb-4">
+                    BÀI 19: HÌNH CHỮ NHẬT. HÌNH THOI.<br class="hidden sm:block"> HÌNH BÌNH HÀNH. HÌNH THANG CÂN
+                </h1>
+                <p class="text-slate-500 text-lg sm:text-xl font-medium mb-10">Trang 83 – 89 • Sách giáo khoa Toán 6</p>
+
+                <!-- Minh họa SVG 4 hình phẳng với 4 màu nhận diện -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-8 w-full max-w-4xl">
+                    <!-- Hình chữ nhật -->
+                    <div class="flex flex-col items-center p-4 rounded-2xl bg-blue-50/70 border border-blue-100 transition hover:-translate-y-1">
+                        <svg viewBox="0 0 120 80" class="w-28 h-20 mb-2">
+                            <rect x="12" y="12" width="96" height="56" rx="3" fill="#1E3A8A" fill-opacity="0.12" stroke="#1E3A8A" stroke-width="3.5"/>
+                        </svg>
+                        <span class="font-bold text-rect text-sm sm:text-base">Hình chữ nhật</span>
+                    </div>
+                    <!-- Hình thoi -->
+                    <div class="flex flex-col items-center p-4 rounded-2xl bg-teal-50/70 border border-teal-100 transition hover:-translate-y-1">
+                        <svg viewBox="0 0 120 80" class="w-28 h-20 mb-2">
+                            <polygon points="60,8 106,40 60,72 14,40" fill="#0D9488" fill-opacity="0.12" stroke="#0D9488" stroke-width="3.5" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="font-bold text-rhombus text-sm sm:text-base">Hình thoi</span>
+                    </div>
+                    <!-- Hình bình hành -->
+                    <div class="flex flex-col items-center p-4 rounded-2xl bg-orange-50/70 border border-orange-100 transition hover:-translate-y-1">
+                        <svg viewBox="0 0 120 80" class="w-28 h-20 mb-2">
+                            <polygon points="28,14 108,14 92,66 12,66" fill="#EA580C" fill-opacity="0.12" stroke="#EA580C" stroke-width="3.5" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="font-bold text-para text-sm sm:text-base">Hình bình hành</span>
+                    </div>
+                    <!-- Hình thang cân -->
+                    <div class="flex flex-col items-center p-4 rounded-2xl bg-violet-50/70 border border-violet-100 transition hover:-translate-y-1">
+                        <svg viewBox="0 0 120 80" class="w-28 h-20 mb-2">
+                            <polygon points="32,14 88,14 108,66 12,66" fill="#7C3AED" fill-opacity="0.12" stroke="#7C3AED" stroke-width="3.5" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="font-bold text-trap text-sm sm:text-base">Hình thang cân</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2: MỤC TIÊU & KHÁI NIỆM -->
+            <section class="slide p-6 sm:p-10 md:p-12 slide-scroll overflow-y-auto" data-color="#1E3A8A">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="w-2.5 h-9 rounded-full bg-rect"></span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-rect">Mục tiêu bài học & Thuật ngữ</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 flex-1 items-center">
+                    <!-- Kiến thức, kĩ năng -->
+                    <div class="bg-blue-50/60 border border-blue-200/70 rounded-3xl p-6 sm:p-8 h-full flex flex-col justify-center">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-rect text-white flex items-center justify-center font-bold text-xl shadow-md">🎯</div>
+                            <h3 class="text-xl sm:text-2xl font-bold text-rect">Kiến thức, kĩ năng</h3>
+                        </div>
+                        <ul class="space-y-4 text-slate-700 text-base sm:text-lg leading-relaxed">
+                            <li class="flex items-start gap-3">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rect mt-2.5 shrink-0"></span>
+                                <span>Mô tả một số yếu tố cơ bản (<strong>cạnh, đỉnh, góc, đường chéo</strong>) của hình chữ nhật, hình thoi, hình bình hành, hình thang cân.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rect mt-2.5 shrink-0"></span>
+                                <span>Biết cách vẽ <strong>hình chữ nhật, hình thoi, hình bình hành</strong> bằng các dụng cụ học tập (thước kẻ, ê ke, compa).</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rect mt-2.5 shrink-0"></span>
+                                <span>Biết cách gấp, cắt tạo <strong>hình thang cân</strong> từ tờ giấy hình chữ nhật.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Khái niệm, thuật ngữ -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-3xl p-6 sm:p-8 h-full flex flex-col justify-center">
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-slate-800 text-white flex items-center justify-center font-bold text-xl shadow-md">📚</div>
+                            <h3 class="text-xl sm:text-2xl font-bold text-slate-800">Khái niệm & thuật ngữ</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                            <span class="px-4 py-2.5 rounded-xl bg-blue-100 text-rect font-bold text-base sm:text-lg border border-blue-200">Hình chữ nhật</span>
+                            <span class="px-4 py-2.5 rounded-xl bg-teal-100 text-rhombus font-bold text-base sm:text-lg border border-teal-200">Hình thoi</span>
+                            <span class="px-4 py-2.5 rounded-xl bg-orange-100 text-para font-bold text-base sm:text-lg border border-orange-200">Hình bình hành</span>
+                            <span class="px-4 py-2.5 rounded-xl bg-violet-100 text-trap font-bold text-base sm:text-lg border border-violet-200">Hình thang cân</span>
+                            <span class="px-4 py-2.5 rounded-xl bg-white text-slate-700 font-semibold text-base sm:text-lg border border-slate-300 shadow-sm">Cạnh đối</span>
+                            <span class="px-4 py-2.5 rounded-xl bg-white text-slate-700 font-semibold text-base sm:text-lg border border-slate-300 shadow-sm">Cạnh bên</span>
+                            <span class="px-4 py-2.5 rounded-xl bg-white text-slate-700 font-semibold text-base sm:text-lg border border-slate-300 shadow-sm">Góc đối</span>
+                            <span class="px-4 py-2.5 rounded-xl bg-white text-slate-700 font-semibold text-base sm:text-lg border border-slate-300 shadow-sm">Đường chéo</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 3: 1. HÌNH CHỮ NHẬT - YẾU TỐ CƠ BẢN -->
+            <section class="slide p-6 sm:p-10 md:p-12 slide-scroll overflow-y-auto" data-color="#1E3A8A">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <span class="px-3.5 py-1 rounded-xl bg-rect text-white font-bold text-lg">1</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-rect">Hình chữ nhật – Yếu tố cơ bản</h2>
+                    </div>
+                    <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-blue-50 text-rect font-semibold text-sm border border-blue-200">Trang 83 - 84</span>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 flex-1 items-center">
+                    <!-- Hình SVG -->
+                    <div class="lg:col-span-6 bg-blue-50/50 border border-blue-100 rounded-3xl p-6 flex flex-col items-center justify-center">
+                        <svg viewBox="0 0 360 240" class="w-full max-w-[360px] h-auto">
+                            <!-- Hình chữ nhật ABCD -->
+                            <rect x="60" y="45" width="240" height="150" fill="#1E3A8A" fill-opacity="0.06" stroke="#1E3A8A" stroke-width="3.5"/>
+                            <!-- Hai đường chéo AC, BD -->
+                            <line x1="60" y1="45" x2="300" y2="195" stroke="#1E3A8A" stroke-width="2" stroke-dasharray="6,5"/>
+                            <line x1="300" y1="45" x2="60" y2="195" stroke="#1E3A8A" stroke-width="2" stroke-dasharray="6,5"/>
+                            <!-- 4 ký hiệu góc vuông -->
+                            <polyline points="60,61 76,61 76,45" fill="none" stroke="#EF4444" stroke-width="2.2"/>
+                            <polyline points="284,45 284,61 300,61" fill="none" stroke="#EF4444" stroke-width="2.2"/>
+                            <polyline points="60,179 76,179 76,195" fill="none" stroke="#EF4444" stroke-width="2.2"/>
+                            <polyline points="284,195 284,179 300,179" fill="none" stroke="#EF4444" stroke-width="2.2"/>
+                            <!-- Ký hiệu cạnh đối bằng nhau: AB = CD (1 vạch) -->
+                            <line x1="180" y1="38" x2="180" y2="52" stroke="#1E3A8A" stroke-width="2.5"/>
+                            <line x1="180" y1="188" x2="180" y2="202" stroke="#1E3A8A" stroke-width="2.5"/>
+                            <!-- Ký hiệu cạnh đối bằng nhau: AD = BC (2 vạch) -->
+                            <line x1="53" y1="116" x2="67" y2="116" stroke="#1E3A8A" stroke-width="2.5"/>
+                            <line x1="53" y1="124" x2="67" y2="124" stroke="#1E3A8A" stroke-width="2.5"/>
+                            <line x1="293" y1="116" x2="307" y2="116" stroke="#1E3A8A" stroke-width="2.5"/>
+                            <line x1="293" y1="124" x2="307" y2="124" stroke="#1E3A8A" stroke-width="2.5"/>
+                            <!-- Tên các đỉnh -->
+                            <text x="40" y="38" font-size="20" font-weight="800" fill="#1E3A8A">A</text>
+                            <text x="308" y="38" font-size="20" font-weight="800" fill="#1E3A8A">B</text>
+                            <text x="308" y="212" font-size="20" font-weight="800" fill="#1E3A8A">C</text>
+                            <text x="40" y="212" font-size="20" font-weight="800" fill="#1E3A8A">D</text>
+                        </svg>
+                        <p class="mt-3 text-sm sm:text-base font-semibold text-rect">Hình chữ nhật ABCD</p>
+                    </div>
+                    <!-- Nhận xét trọng tâm -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-2">Nhận xét trọng tâm</h3>
+                        <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border-2 border-blue-100 shadow-sm">
+                            <span class="w-9 h-9 rounded-xl bg-rect text-white font-bold flex items-center justify-center shrink-0">1</span>
+                            <p class="text-base sm:text-lg text-slate-700"><strong>4 góc bằng nhau</strong> và bằng <strong>90°</strong> (4 góc vuông).</p>
+                        </div>
+                        <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border-2 border-blue-100 shadow-sm">
+                            <span class="w-9 h-9 rounded-xl bg-rect text-white font-bold flex items-center justify-center shrink-0">2</span>
+                            <p class="text-base sm:text-lg text-slate-700"><strong>Các cạnh đối bằng nhau:</strong> <span class="font-semibold text-rect">AB = CD</span> và <span class="font-semibold text-rect">AD = BC</span>.</p>
+                        </div>
+                        <div class="flex items-start gap-4 p-4 rounded-2xl bg-white border-2 border-blue-100 shadow-sm">
+                            <span class="w-9 h-9 rounded-xl bg-rect text-white font-bold flex items-center justify-center shrink-0">3</span>
+                            <p class="text-base sm:text-lg text-slate-700"><strong>Hai đường chéo bằng nhau:</strong> <span class="font-semibold text-rect">AC = BD</span>.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 4: 1. HÌNH CHỮ NHẬT - THỰC HÀNH VẼ -->
+            <section class="slide p-6 sm:p-10 md:p-12 slide-scroll overflow-y-auto" data-color="#1E3A8A">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="px-3.5 py-1 rounded-xl bg-rect text-white font-bold text-lg">1</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-rect">Thực hành vẽ hình chữ nhật ABCD</h2>
+                </div>
+                <p class="text-slate-600 text-base sm:text-lg mb-6">Vẽ hình chữ nhật ABCD có một cạnh bằng <strong>5 cm</strong> và một cạnh bằng <strong>3 cm</strong> (Thực hành 1 SGK).</p>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center flex-1">
+                    <!-- 4 bước -->
+                    <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-rect text-white font-bold text-xs mb-2">BƯỚC 1</span>
+                            <p class="text-slate-700 text-sm sm:text-base font-medium">Vẽ đoạn thẳng <strong>AB = 5 cm</strong> bằng thước thẳng.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-rect text-white font-bold text-xs mb-2">BƯỚC 2</span>
+                            <p class="text-slate-700 text-sm sm:text-base font-medium">Vẽ đường thẳng vuông góc với AB tại A. Lấy điểm <strong>D</strong> sao cho <strong>AD = 3 cm</strong>.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-rect text-white font-bold text-xs mb-2">BƯỚC 3</span>
+                            <p class="text-slate-700 text-sm sm:text-base font-medium">Vẽ đường thẳng vuông góc với AB tại B. Lấy điểm <strong>C</strong> sao cho <strong>BC = 3 cm</strong>.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200">
+                            <span class="inline-block px-2.5 py-0.5 rounded-lg bg-rect text-white font-bold text-xs mb-2">BƯỚC 4</span>
+                            <p class="text-slate-700 text-sm sm:text-base font-medium">Nối <strong>D với C</strong> ta được hình chữ nhật <strong>ABCD</strong>.</p>
+                        </div>
+                    </div>
+                    <!-- Minh họa SVG -->
+                    <div class="lg:col-span-5 bg-white border-2 border-dashed border-blue-200 rounded-3xl p-5 flex flex-col items-center">
+                        <svg viewBox="0 0 320 210" class="w-full max-w-[300px] h-auto">
+                            <!-- Lưới mờ -->
+                            <rect x="55" y="45" width="210" height="126" fill="#1E3A8A" fill-opacity="0.06" stroke="#1E3A8A" stroke-width="3"/>
+                            <!-- Gợi ý ê ke ở góc A -->
+                            <polygon points="55,171 55,130 96,171" fill="#F59E0B" fill-opacity="0.25" stroke="#D97706" stroke-width="1.5"/>
+                            <!-- Góc vuông -->
+                            <polyline points="55,157 69,157 69,171" fill="none" stroke="#EF4444" stroke-width="2"/>
+                            <polyline points="251,171 251,157 265,157" fill="none" stroke="#EF4444" stroke-width="2"/>
+                            <!-- Nhãn kích thước -->
+                            <text x="160" y="196" text-anchor="middle" font-size="16" font-weight="700" fill="#1E3A8A">5 cm</text>
+                            <text x="26" y="112" text-anchor="middle" font-size="16" font-weight="700" fill="#1E3A8A" transform="rotate(-90 26 112)">3 cm</text>
+                            <text x="292" y="112" text-anchor="middle" font-size="16" font-weight="700" fill="#1E3A8A" transform="rotate(90 292 112)">3 cm</text>
+                            <!-- Đỉnh -->
+                            <text x="40" y="182" font-size="18" font-weight="800" fill="#1E3A8A">A</text>
+                            <text x="272" y="182" font-size="18" font-weight="800" fill="#1E3A8A">B</text>
+                            <text x="272" y="42" font-size="18" font-weight="800" fill="#1E3A8A">C</text>
+                            <text x="40" y="42" font-size="18" font-weight="800" fill="#1E3A8A">D</text>
+                        </svg>
+                        <p class="mt-2 text-xs sm:text-sm text-slate-500 font-medium">Dùng ê ke vẽ góc vuông tại A và B</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 5: 2. HÌNH THOI -->
+            <section class="slide p-6 sm:p-10 md:p-12 slide-scroll overflow-y-auto" data-color="#0D9488">
+                <div class="flex items-center gap-3 mb-5">
+                    <span class="px-3.5 py-1 rounded-xl bg-rhombus text-white font-bold text-lg">2</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-rhombus">Hình thoi – Yếu tố cơ bản & Cách vẽ</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center flex-1">
+                    <!-- SVG Hình thoi -->
+                    <div class="lg:col-span-5 bg-teal-50/60 border border-teal-200 rounded-3xl p-5 flex flex-col items-center">
+                        <svg viewBox="0 0 320 230" class="w-full max-w-[300px] h-auto">
+                            <polygon points="160,25 275,115 160,205 45,115" fill="#0D9488" fill-opacity="0.08" stroke="#0D9488" stroke-width="3.5" stroke-linejoin="round"/>
+                            <!-- Hai đường chéo AC, BD -->
+                            <line x1="160" y1="25" x2="160" y2="205" stroke="#0D9488" stroke-width="2" stroke-dasharray="6,4"/>
+                            <line x1="45" y1="115" x2="275" y2="115" stroke="#0D9488" stroke-width="2" stroke-dasharray="6,4"/>
+                            <!-- Ký hiệu vuông góc tại O -->
+                            <polyline points="160,101 174,101 174,115" fill="none" stroke="#EF4444" stroke-width="2.2"/>
+                            <!-- Ký hiệu 4 cạnh bằng nhau -->
+                            <line x1="98" y1="64" x2="107" y2="75" stroke="#0D9488" stroke-width="2.8"/>
+                            <line x1="222" y1="64" x2="213" y2="75" stroke="#0D9488" stroke-width="2.8"/>
+                            <line x1="98" y1="166" x2="107" y2="155" stroke="#0D9488" stroke-width="2.8"/>
+                            <line x1="222" y1="166" x2="213" y2="155" stroke="#0D9488" stroke-width="2.8"/>
+                            <!-- Đỉnh -->
+                            <text x="160" y="18" text-anchor="middle" font-size="18" font-weight="800" fill="#0D9488">A</text>
+                            <text x="288" y="121" font-size="18" font-weight="800" fill="#0D9488">B</text>
+                            <text x="160" y="226" text-anchor="middle" font-size="18" font-weight="800" fill="#0D9488">C</text>
+                            <text x="24" y="121" font-size="18" font-weight="800" fill="#0D9488">D</text>
+                            <text x="145" y="133" font-size="16" font-weight="700" fill="#EF4444">O</text>
+                        </svg>
+                        <p class="mt-1 font-semibold text-rhombus text-sm">Hình thoi ABCD (AC ⊥ BD tại O)</p>
+                    </div>
+                    <!-- Nhận xét & Thực hành -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="bg-white border border-teal-200 rounded-2xl p-5 shadow-sm">
+                            <h3 class="text-lg sm:text-xl font-bold text-rhombus mb-3">Nhận xét trọng tâm</h3>
+                            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-slate-700 text-sm sm:text-base">
+                                <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rhombus"></span><strong>4 cạnh bằng nhau</strong></li>
+                                <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rhombus"></span><strong>Hai đường chéo vuông góc</strong></li>
+                                <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rhombus"></span>Các cạnh đối <strong>song song</strong></li>
+                                <li class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rhombus"></span>Các góc đối <strong>bằng nhau</strong></li>
+                            </ul>
+                        </div>
+                        <div class="bg-teal-50/70 border border-teal-200 rounded-2xl p-5">
+                            <h3 class="text-lg font-bold text-rhombus mb-2">Tóm tắt 4 bước vẽ hình thoi cạnh 3 cm (Thực hành 2)</h3>
+                            <ol class="space-y-1.5 text-slate-700 text-sm sm:text-base list-decimal list-inside">
+                                <li>Vẽ đoạn thẳng <strong>AB = 3 cm</strong>.</li>
+                                <li>Vẽ đường thẳng đi qua B. Lấy <strong>C</strong> sao cho <strong>BC = 3 cm</strong>.</li>
+                                <li>Vẽ đường tròn tâm <strong>A</strong> bán kính 3 cm và tâm <strong>C</strong> bán kính 3 cm, cắt nhau tại <strong>D</strong>.</li>
+                                <li>Nối <strong>AD</strong> và <strong>CD</strong>, ta được hình thoi <strong>ABCD</strong>.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 6: 3. HÌNH BÌNH HÀNH -->
+            <section class="slide p-6 sm:p-10 md:p-12 slide-scroll overflow-y-auto" data-color="#EA580C">
+                <div class="flex items-center gap-3 mb-5">
+                    <span class="px-3.5 py-1 rounded-xl bg-para text-white font-bold text-lg">3</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-para">Hình bình hành – Yếu tố cơ bản & Cách vẽ</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center flex-1">
+                    <!-- SVG Hình bình hành -->
+                    <div class="lg:col-span-5 bg-orange-50/60 border border-orange-200 rounded-3xl p-5 flex flex-col items-center">
+                        <svg viewBox="0 0 340 220" class="w-full max-w-[320px] h-auto">
+                            <polygon points="85,45 300,45 255,175 40,175" fill="#EA580C" fill-opacity="0.08" stroke="#EA580C" stroke-width="3.5" stroke-linejoin="round"/>
+                            <!-- Hai đường chéo cắt nhau tại O -->
+                            <line x1="85" y1="45" x2="255" y2="175" stroke="#EA580C" stroke-width="2" stroke-dasharray="6,4"/>
+                            <line x1="300" y1="45" x2="40" y2="175" stroke="#EA580C" stroke-width="2" stroke-dasharray="6,4"/>
+                            <!-- Tâm O -->
+                            <circle cx="170" cy="110" r="4" fill="#EA580C"/>
+                            <!-- Ký hiệu cạnh đối bằng nhau -->
+                            <line x1="192" y1="38" x2="192" y2="52" stroke="#EA580C" stroke-width="2.8"/>
+                            <line x1="147" y1="168" x2="147" y2="182" stroke="#EA580C" stroke-width="2.8"/>
+                            <line x1="56" y1="108" x2="68" y2="112" stroke="#EA580C" stroke-width="2.8"/>
+                            <line x1="272" y1="108" x2="284" y2="112" stroke="#EA580C" stroke-width="2.8"/>
+                            <!-- Đỉnh -->
+                            <text x="68" y="38" font-size="18" font-weight="800" fill="#EA580C">A</text>
+                            <text x="305" y="38" font-size="18" font-weight="800" fill="#EA580C">B</text>
+                            <text x="260" y="196" font-size="18" font-weight="800" fill="#EA580C">C</text>
+                            <text x="22" y="196" font-size="18" font-weight="800" fill="#EA580C">D</text>
+                            <text x="165" y="96" font-size="16" font-weight="700" fill="#EA580C">O</text>
+                        </svg>
+                        <p class="mt-1 font-semibold text-para text-sm">Hình bình hành ABCD (O là trung điểm AC, BD)</p>
+                    </div>
+                    <!-- Nhận xét & Thực hành -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="bg-white border border-orange-200 rounded-2xl p-5 shadow-sm">
+                            <h3 class="text-lg sm:text-xl font-bold text-para mb-3">Nhận xét trọng tâm</h3>
+                            <ul class="space-y-2 text-slate-700 text-sm sm:text-base">
+                                <li class="flex items-start gap-2"><span class="w-2 h-2 rounded-full bg-para mt-2 shrink-0"></span>Các cạnh đối <strong>bằng nhau</strong> và <strong>song song với nhau</strong>.</li>
+                                <li class="flex items-start gap-2"><span class="w-2 h-2 rounded-full bg-para mt-2 shrink-0"></span>Hai đường chéo <strong>cắt nhau tại trung điểm của mỗi đường</strong>.</li>
+                                <li class="flex items-start gap-2"><span class="w-2 h-2 rounded-full bg-para mt-2 shrink-0"></span>Các góc đối <strong>bằng nhau</strong>.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-5">
+                            <h3 class="text-lg font-bold text-para mb-2">Tóm tắt 3 bước vẽ hình bình hành AB = 5 cm, BC = 3 cm (Thực hành 3)</h3>
+                            <ol class="space-y-1.5 text-slate-700 text-sm sm:text-base list-decimal list-inside">
+                                <li>Vẽ đoạn thẳng <strong>AB = 5 cm</strong>.</li>
+                                <li>Vẽ đường thẳng đi qua B. Lấy <strong>C</strong> sao cho <strong>BC = 3 cm</strong>.</li>
+                                <li>Vẽ đường thẳng qua A song song BC và qua C song song AB, cắt nhau tại <strong>D</strong>.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 7: 4. HÌNH THANG CÂN - YẾU TỐ CƠ BẢN -->
+            <section class="slide p-6 sm:p-10 md:p-12 slide-scroll overflow-y-auto" data-color="#7C3AED">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <span class="px-3.5 py-1 rounded-xl bg-trap text-white font-bold text-lg">4</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-trap">Hình thang cân – Yếu tố cơ bản</h2>
+                    </div>
+                    <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-violet-50 text-trap font-semibold text-sm border border-violet-200">Trang 87</span>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center flex-1">
+                    <!-- SVG Hình thang cân -->
+                    <div class="lg:col-span-6 bg-violet-50/60 border border-violet-200 rounded-3xl p-6 flex flex-col items-center">
+                        <svg viewBox="0 0 360 230" class="w-full max-w-[340px] h-auto">
+                            <polygon points="105,45 255,45 315,180 45,180" fill="#7C3AED" fill-opacity="0.08" stroke="#7C3AED" stroke-width="3.5" stroke-linejoin="round"/>
+                            <!-- Hai đường chéo -->
+                            <line x1="105" y1="45" x2="315" y2="180" stroke="#7C3AED" stroke-width="2" stroke-dasharray="6,4"/>
+                            <line x1="255" y1="45" x2="45" y2="180" stroke="#7C3AED" stroke-width="2" stroke-dasharray="6,4"/>
+                            <!-- Ký hiệu 2 cạnh bên bằng nhau -->
+                            <line x1="68" y1="108" x2="82" y2="115" stroke="#7C3AED" stroke-width="3"/>
+                            <line x1="292" y1="108" x2="278" y2="115" stroke="#7C3AED" stroke-width="3"/>
+                            <!-- Đỉnh & nhãn -->
+                            <text x="86" y="38" font-size="18" font-weight="800" fill="#7C3AED">A</text>
+                            <text x="262" y="38" font-size="18" font-weight="800" fill="#7C3AED">B</text>
+                            <text x="322" y="192" font-size="18" font-weight="800" fill="#7C3AED">C</text>
+                            <text x="25" y="192" font-size="18" font-weight="800" fill="#7C3AED">D</text>
+                            <text x="180" y="36" text-anchor="middle" font-size="13" font-weight="600" fill="#6D28D9">Đáy nhỏ</text>
+                            <text x="180" y="205" text-anchor="middle" font-size="13" font-weight="600" fill="#6D28D9">Đáy lớn</text>
+                        </svg>
+                        <p class="mt-2 font-semibold text-trap text-sm sm:text-base">Hình thang cân ABCD (AB // CD)</p>
+                    </div>
+                    <!-- Nhận xét trọng tâm -->
+                    <div class="lg:col-span-6 space-y-3.5">
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-2">Nhận xét trọng tâm</h3>
+                        <div class="flex items-start gap-3 p-4 rounded-2xl bg-white border border-violet-200 shadow-sm">
+                            <span class="w-8 h-8 rounded-lg bg-trap text-white font-bold flex items-center justify-center shrink-0">1</span>
+                            <p class="text-base sm:text-lg text-slate-700"><strong>Hai cạnh bên bằng nhau:</strong> <span class="font-semibold text-trap">AD = BC</span>.</p>
+                        </div>
+                        <div class="flex items-start gap-3 p-4 rounded-2xl bg-white border border-violet-200 shadow-sm">
+                            <span class="w-8 h-8 rounded-lg bg-trap text-white font-bold flex items-center justify-center shrink-0">2</span>
+                            <p class="text-base sm:text-lg text-slate-700"><strong>Hai đường chéo bằng nhau:</strong> <span class="font-semibold text-trap">AC = BD</span>.</p>
+                        </div>
+                        <div class="flex items-start gap-3 p-4 rounded-2xl bg-white border border-violet-200 shadow-sm">
+                            <span class="w-8 h-8 rounded-lg bg-trap text-white font-bold flex items-center justify-center shrink-0">3</span>
+                            <p class="text-base sm:text-lg text-slate-700"><strong>Hai cạnh đáy song song:</strong> <span class="font-semibold text-trap">AB // CD</span>.</p>
+                        </div>
+                        <div class="flex items-start gap-3 p-4 rounded-2xl bg-white border border-violet-200 shadow-sm">
+                            <span class="w-8 h-8 rounded-lg bg-trap text-white font-bold flex items-center justify-center shrink-0">4</span>
+                            <p class="text-base sm:text-lg text-slate-700"><strong>Hai góc kề một đáy bằng nhau:</strong> ∠A = ∠B; ∠C = ∠D.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 8: 4. HÌNH THANG CÂN - THỰC HÀNH GẤP CẮT -->
+            <section class="slide p-6 sm:p-10 md:p-12 slide-scroll overflow-y-auto" data-color="#7C3AED">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="px-3.5 py-1 rounded-xl bg-trap text-white font-bold text-lg">4</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-trap">Thực hành gấp, cắt hình thang cân</h2>
+                </div>
+                <p class="text-slate-600 text-base sm:text-lg mb-6">Cắt một hình thang cân từ tờ giấy hình chữ nhật (Thực hành 4 SGK trang 88).</p>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 flex-1 items-center">
+                    <!-- Bước 1 -->
+                    <div class="bg-violet-50/70 border border-violet-200 rounded-2xl p-4 flex flex-col items-center text-center h-full">
+                        <span class="px-3 py-1 rounded-full bg-trap text-white font-bold text-xs mb-3">BƯỚC 1</span>
+                        <svg viewBox="0 0 140 100" class="w-full h-24 mb-3">
+                            <rect x="20" y="20" width="100" height="60" fill="#DDD6FE" stroke="#7C3AED" stroke-width="2.5"/>
+                            <line x1="70" y1="15" x2="70" y2="85" stroke="#EF4444" stroke-width="2" stroke-dasharray="4,3"/>
+                        </svg>
+                        <p class="text-sm text-slate-700 font-medium">Lấy tờ giấy hình chữ nhật và <strong>gấp đôi</strong> theo chiều ngang.</p>
+                    </div>
+                    <!-- Bước 2 -->
+                    <div class="bg-violet-50/70 border border-violet-200 rounded-2xl p-4 flex flex-col items-center text-center h-full">
+                        <span class="px-3 py-1 rounded-full bg-trap text-white font-bold text-xs mb-3">BƯỚC 2</span>
+                        <svg viewBox="0 0 140 100" class="w-full h-24 mb-3">
+                            <rect x="40" y="20" width="60" height="60" fill="#DDD6FE" stroke="#7C3AED" stroke-width="2.5"/>
+                            <line x1="72" y1="20" x2="100" y2="80" stroke="#EF4444" stroke-width="2.5" stroke-dasharray="5,3"/>
+                        </svg>
+                        <p class="text-sm text-slate-700 font-medium">Vẽ một đường chéo cắt 2 cạnh song song (nét đứt đỏ).</p>
+                    </div>
+                    <!-- Bước 3 -->
+                    <div class="bg-violet-50/70 border border-violet-200 rounded-2xl p-4 flex flex-col items-center text-center h-full">
+                        <span class="px-3 py-1 rounded-full bg-trap text-white font-bold text-xs mb-3">BƯỚC 3</span>
+                        <svg viewBox="0 0 140 100" class="w-full h-24 mb-3">
+                            <polygon points="40,20 72,20 100,80 40,80" fill="#C4B5FD" stroke="#7C3AED" stroke-width="2.5"/>
+                            <polygon points="78,18 106,18 106,76" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3,2"/>
+                        </svg>
+                        <p class="text-sm text-slate-700 font-medium">Dùng kéo <strong>cắt theo nét đứt</strong>, bỏ phần tam giác thừa bên ngoài.</p>
+                    </div>
+                    <!-- Bước 4 -->
+                    <div class="bg-violet-50/70 border border-violet-200 rounded-2xl p-4 flex flex-col items-center text-center h-full">
+                        <span class="px-3 py-1 rounded-full bg-trap text-white font-bold text-xs mb-3">BƯỚC 4</span>
+                        <svg viewBox="0 0 140 100" class="w-full h-24 mb-3">
+                            <polygon points="42,20 98,20 122,80 18,80" fill="#A78BFA" fill-opacity="0.5" stroke="#7C3AED" stroke-width="3"/>
+                        </svg>
+                        <p class="text-sm text-slate-700 font-medium"><strong>Mở tờ giấy ra</strong>, ta thu được một <strong>hình thang cân</strong> đẹp mắt.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 9: BẢNG TỔNG HỢP SO SÁNH -->
+            <section class="slide p-6 sm:p-10 md:p-12 slide-scroll overflow-y-auto" data-color="#1E3A8A">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="w-2.5 h-9 rounded-full bg-rect"></span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-rect">Bảng tổng hợp so sánh 4 hình phẳng</h2>
+                </div>
+                <div class="w-full overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+                    <table class="w-full min-w-[680px] text-left border-collapse">
+                        <thead>
+                            <tr class="text-white text-sm sm:text-base">
+                                <th class="p-4 bg-slate-800 font-bold w-[15%]">Tiêu chí</th>
+                                <th class="p-4 bg-rect font-bold text-center w-[21.25%]">Hình chữ nhật</th>
+                                <th class="p-4 bg-rhombus font-bold text-center w-[21.25%]">Hình thoi</th>
+                                <th class="p-4 bg-para font-bold text-center w-[21.25%]">Hình bình hành</th>
+                                <th class="p-4 bg-trap font-bold text-center w-[21.25%]">Hình thang cân</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-sm sm:text-base text-slate-700">
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="p-4 font-bold text-slate-900 bg-slate-50">Cạnh</td>
+                                <td class="p-4 text-center">Các cạnh đối <strong>bằng nhau</strong> và song song</td>
+                                <td class="p-4 text-center"><strong>4 cạnh bằng nhau</strong>; cạnh đối song song</td>
+                                <td class="p-4 text-center">Các cạnh đối <strong>bằng nhau</strong> và song song</td>
+                                <td class="p-4 text-center">2 đáy <strong>song song</strong>; 2 cạnh bên <strong>bằng nhau</strong></td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="p-4 font-bold text-slate-900 bg-slate-50">Góc</td>
+                                <td class="p-4 text-center">4 góc bằng nhau và <strong>bằng 90°</strong></td>
+                                <td class="p-4 text-center">Các góc đối <strong>bằng nhau</strong></td>
+                                <td class="p-4 text-center">Các góc đối <strong>bằng nhau</strong></td>
+                                <td class="p-4 text-center">2 góc kề một đáy <strong>bằng nhau</strong></td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/80">
+                                <td class="p-4 font-bold text-slate-900 bg-slate-50">Đường chéo</td>
+                                <td class="p-4 text-center"><strong>Bằng nhau</strong></td>
+                                <td class="p-4 text-center"><strong>Vuông góc</strong> với nhau</td>
+                                <td class="p-4 text-center">Cắt nhau tại <strong>trung điểm</strong> mỗi đường</td>
+                                <td class="p-4 text-center"><strong>Bằng nhau</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="mt-5 text-center text-slate-500 text-sm sm:text-base italic">Mẹo ghi nhớ: Cả 4 hình đều có tính chất đối xứng rất thú vị trong thực tế!</p>
+            </section>
+
+            <!-- SLIDE 10: LUYỆN TẬP NHANH & VẬN DỤNG -->
+            <section class="slide p-6 sm:p-10 md:p-12 slide-scroll overflow-y-auto" data-color="#1E3A8A">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="px-3.5 py-1 rounded-xl bg-rect text-white font-bold text-lg">★</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-rect">Luyện tập nhanh & Vận dụng</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1">
+                    <!-- Câu 1 -->
+                    <div class="bg-blue-50/60 border border-blue-200 rounded-3xl p-6 flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-rect text-white font-bold text-xs mb-3">CÂU 1 (Luyện tập trang 88)</span>
+                            <p class="text-slate-800 text-base sm:text-lg font-semibold leading-relaxed mb-4">
+                                Trong các hình <strong>MNPQ, DEFG, HJIK</strong> trên lưới ô vuông (SGK trang 88), hình nào là <strong>hình thang cân</strong>?
+                            </p>
+                            <div id="ans-1" class="hidden mt-4 p-4 rounded-2xl bg-white border-2 border-teal-400 text-teal-800 font-semibold text-base">
+                                ✅ Đáp án: <strong>Hình thang cân MNPQ</strong> (vì có hai đáy song song và hai cạnh bên bằng nhau).
+                            </div>
+                        </div>
+                        <button onclick="toggleAnswer('ans-1', this)" class="mt-5 w-full py-3 rounded-xl bg-rect hover:bg-blue-900 text-white font-bold transition shadow-md cursor-pointer">
+                            Hiện đáp án
+                        </button>
+                    </div>
+
+                    <!-- Câu 2 -->
+                    <div class="bg-violet-50/60 border border-violet-200 rounded-3xl p-6 flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-trap text-white font-bold text-xs mb-3">CÂU 2 (Bài 4.12 trang 89)</span>
+                            <p class="text-slate-800 text-base sm:text-lg font-semibold leading-relaxed mb-4">
+                                Kể tên một số <strong>hình chữ nhật</strong> và <strong>hình thang cân</strong> trong hình lục giác đều <strong>ABCDEF</strong>.
+                            </p>
+                            <div id="ans-2" class="hidden mt-4 p-4 rounded-2xl bg-white border-2 border-violet-400 text-violet-900 font-semibold text-sm sm:text-base space-y-1.5">
+                                <p>✅ <strong>Hình chữ nhật:</strong> ACDF, ABDE, BCEF.</p>
+                                <p>✅ <strong>Hình thang cân:</strong> ABCF, BCDE, ADEF, CDEF, ABCE, BCDF.</p>
+                            </div>
+                        </div>
+                        <button onclick="toggleAnswer('ans-2', this)" class="mt-5 w-full py-3 rounded-xl bg-trap hover:bg-violet-800 text-white font-bold transition shadow-md cursor-pointer">
+                            Hiện đáp án
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Thanh điều khiển phía dưới -->
+        <footer class="w-full px-4 sm:px-8 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0 z-30">
+            <!-- Nút Trước / Sau -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="btn-prev" onclick="changeSlide(-1)" class="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    <span class="hidden sm:inline">Trước</span>
+                </button>
+                <button id="btn-next" onclick="changeSlide(1)" class="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-rect text-white font-semibold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm cursor-pointer">
+                    <span class="hidden sm:inline">Sau</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+
+            <!-- Số trang -->
+            <div id="slide-counter" class="font-bold text-slate-700 text-sm sm:text-base bg-white px-4 py-1.5 rounded-full border border-slate-200 shadow-inner">
+                1 / 10
+            </div>
+
+            <!-- Phím tắt & Toàn màn hình -->
+            <div class="flex items-center gap-3">
+                <span class="hidden md:inline text-xs text-slate-400 font-medium">Dùng phím ← / → hoặc Space</span>
+                <button onclick="toggleFullScreen()" title="Toàn màn hình" class="p-2 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition shadow-sm cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                    </svg>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const counterEl = document.getElementById('slide-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        let currentSlide = 0;
+
+        /**
+         * Cập nhật trạng thái hiển thị của slide hiện tại, thanh tiến trình và màu nút.
+         */
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    const accentColor = slide.getAttribute('data-color') || '#1E3A8A';
+                    progressBar.style.backgroundColor = accentColor;
+                    btnNext.style.backgroundColor = accentColor;
+                } else if (index < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            });
+
+            counterEl.textContent = `${currentSlide + 1} / ${totalSlides}`;
+            progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+            btnPrev.disabled = currentSlide === 0;
+            btnNext.disabled = currentSlide === totalSlides - 1;
+        }
+
+        /**
+         * Chuyển slide theo bước delta (+1 hoặc -1).
+         */
+        function changeSlide(delta) {
+            const next = currentSlide + delta;
+            if (next >= 0 && next < totalSlides) {
+                currentSlide = next;
+                updateSlide();
+            }
+        }
+
+        /**
+         * Bật/tắt chế độ toàn màn hình.
+         */
+        function toggleFullScreen() {
+            const elem = document.getElementById('presentation-container');
+            if (!document.fullscreenElement) {
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen().catch(() => {});
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            }
+        }
+
+        /**
+         * Ẩn/hiện đáp án ở slide Luyện tập.
+         */
+        function toggleAnswer(id, btn) {
+            const el = document.getElementById(id);
+            const isHidden = el.classList.contains('hidden');
+            if (isHidden) {
+                el.classList.remove('hidden');
+                btn.textContent = 'Ẩn đáp án';
+            } else {
+                el.classList.add('hidden');
+                btn.textContent = 'Hiện đáp án';
+            }
+        }
+
+        // Hỗ trợ điều khiển bằng phím mũi tên Trái/Phải và Space
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                changeSlide(-1);
+            }
+        });
+
+        // Hỗ trợ vuốt ngang trên thiết bị cảm ứng
+        let touchStartX = 0;
+        const wrapper = document.getElementById('slides-wrapper');
+        wrapper.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        wrapper.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                changeSlide(diff > 0 ? 1 : -1);
+            }
+        }, { passive: true });
+
+        // Khởi tạo slide đầu tiên
+        updateSlide();
+    </script>
+</body>
+</html>
